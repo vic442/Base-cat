@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+
+/**
+ * @title BaseCatToken
+ * @dev A tribute to the 'Face of Base' feline culture.
+ */
+contract BaseCat is ERC20, Ownable {
+    uint256 public constant CATNIP_FEE = 1; // 1% Community Fee
+    address public communityTreasury;
+
+    constructor(address _treasury) ERC20("Base Cat", "CAT") Ownable(msg.sender) {
+        communityTreasury = _treasury;
+        // Minting 10 Billion CAT (Standard supply for cat-themed coins)
+        _mint(msg.sender, 10_000_000_000 * 10**decimals());
+    }
+
+    /**
+     * @dev Custom transfer that takes a 1% "Catnip" tax for the community.
+     */
+    function transfer(address to, uint256 amount) public override returns (bool) {
+        uint256 fee = (amount * CATNIP_FEE) / 100;
+        uint256 finalAmount = amount - fee;
+
+        _transfer(_msgSender(), communityTreasury, fee);
+        _transfer(_msgSender(), to, finalAmount);
+        return true;
+    }
+
+    function updateTreasury(address _newTreasury) external onlyOwner {
+        communityTreasury = _newTreasury;
+    }
+}
